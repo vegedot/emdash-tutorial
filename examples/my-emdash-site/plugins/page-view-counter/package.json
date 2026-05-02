@@ -1,0 +1,7 @@
+{
+  "name": "@my-site/page-view-counter",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./index.ts",
+  "description": "ページビューを記録するEmDashプラグイン"
+}

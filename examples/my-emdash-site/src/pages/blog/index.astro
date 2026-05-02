@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const url = new URL(Astro.request.url);
+const page = Number(url.searchParams.get('page') ?? '1');
+const limit = 10;
+
+let posts = [];
+let total = 0;
+let totalPages = 0;
+
+try {
+  const response = await fetch(
+    `${Astro.url.origin}/api/emdash/posts?page=${page}&limit=${limit}&status=published`
+  );
+  if (response.ok) {
+    const data = await response.json();
+    posts = data.posts ?? [];
+    total = data.total ?? 0;
+    totalPages = data.totalPages ?? 0;
+  }
+} catch {
+  // フォールバック
+}
+---
+
+<BaseLayout title="ブログ" description="最新の投稿一覧">
+  <div class="page-header">
+    <h1>ブログ</h1>
+    <p>全 {total} 件の投稿</p>
+  </div>
+
+  {posts.length > 0 ? (
+    <>
+      <div class="posts-list">
+        {posts.map((post: any) => (
+          <article class="post-item">
+            <div class="post-meta">
+              <time datetime={post.created_at}>
+                {new Date(post.created_at).toLocaleDateString('ja-JP', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+            </div>
+            <h2><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
+            {post.excerpt && <p class="excerpt">{post.excerpt}</p>}
+            <a href={`/blog/${post.slug}`} class="read-more">続きを読む →</a>
+          </article>
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <nav class="pagination">
+          {page > 1 && (
+            <a href={`/blog?page=${page - 1}`} class="prev">← 前のページ</a>
+          )}
+          <span>{page} / {totalPages}</span>
+          {page < totalPages && (
+            <a href={`/blog?page=${page + 1}`} class="next">次のページ →</a>
+          )}
+        </nav>
+      )}
+    </>
+  ) : (
+    <div class="empty">
+      <p>まだ投稿がありません。</p>
+      <a href="/_emdash/admin">管理画面から投稿を作成する</a>
+    </div>
+  )}
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .page-header h1 { font-size: 2rem; color: #1f2937; }
+  .page-header p { color: #9ca3af; margin-top: 0.25rem; }
+
+  .posts-list { display: flex; flex-direction: column; gap: 2rem; }
+
+  .post-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1.75rem;
+    border: 1px solid #e5e7eb;
+  }
+
+  .post-meta { color: #9ca3af; font-size: 0.875rem; margin-bottom: 0.5rem; }
+
+  .post-item h2 { font-size: 1.4rem; margin-bottom: 0.75rem; }
+  .post-item h2 a { color: #1f2937; text-decoration: none; }
+  .post-item h2 a:hover { color: #4f46e5; }
+
+  .excerpt { color: #6b7280; margin-bottom: 1rem; }
+
+  .read-more { color: #4f46e5; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .pagination a {
+    color: #4f46e5;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .pagination span { color: #9ca3af; }
+
+  .empty {
+    text-align: center;
+    padding: 4rem;
+    color: #9ca3af;
+  }
+
+  .empty a { color: #4f46e5; }
+</style>

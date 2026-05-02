@@ -1,0 +1,151 @@
+---
+let stats: Record<string, number> = {};
+let popular: Array<{ path: string; count: number }> = [];
+
+try {
+  const [statsRes, popularRes] = await Promise.all([
+    fetch(`${Astro.url.origin}/api/plugins/page-view-counter/stats?days=7`),
+    fetch(`${Astro.url.origin}/api/plugins/page-view-counter/popular?days=30`),
+  ]);
+
+  if (statsRes.ok) stats = await statsRes.json();
+  if (popularRes.ok) popular = await popularRes.json();
+} catch {
+  // フォールバック
+}
+
+const labels = Object.keys(stats).sort();
+const values = labels.map(l => stats[l]);
+const maxValue = Math.max(...values, 1);
+const total = values.reduce((a, b) => a + b, 0);
+---
+
+<div class="widget">
+  <h3>ページビュー（過去7日間）</h3>
+  <p class="total">合計: <strong>{total.toLocaleString()}</strong> PV</p>
+
+  <div class="chart">
+    {labels.map((day, i) => (
+      <div class="bar-row">
+        <span class="label">{day.slice(5)}</span>
+        <div class="bar-container">
+          <div
+            class="bar"
+            style={`width: ${(values[i] / maxValue) * 100}%`}
+          />
+        </div>
+        <span class="count">{values[i]}</span>
+      </div>
+    ))}
+  </div>
+
+  {popular.length > 0 && (
+    <div class="popular">
+      <h4>人気ページ（過去30日間）</h4>
+      <ol>
+        {popular.slice(0, 5).map(({ path, count }) => (
+          <li>
+            <a href={path}>{path}</a>
+            <span class="count">{count.toLocaleString()} PV</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+</div>
+
+<style>
+  .widget {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  .widget h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+  }
+
+  .total {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  .chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .label {
+    width: 40px;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    text-align: right;
+  }
+
+  .bar-container {
+    flex: 1;
+    background: #f3f4f6;
+    border-radius: 4px;
+    height: 20px;
+    overflow: hidden;
+  }
+
+  .bar {
+    height: 100%;
+    background: #4f46e5;
+    border-radius: 4px;
+    min-width: 4px;
+    transition: width 0.3s ease;
+  }
+
+  .count {
+    font-size: 0.8rem;
+    color: #6b7280;
+    min-width: 40px;
+  }
+
+  .popular h4 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
+  }
+
+  .popular ol {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+  }
+
+  .popular li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+  }
+
+  .popular a {
+    color: #4f46e5;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+
+  .popular .count { color: #9ca3af; }
+</style>

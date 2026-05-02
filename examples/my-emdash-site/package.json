@@ -1,0 +1,26 @@
+{
+  "name": "my-emdash-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "db:create": "wrangler d1 create my-emdash-db",
+    "db:migrate:local": "wrangler d1 migrations apply my-emdash-db --local",
+    "db:migrate": "wrangler d1 migrations apply my-emdash-db",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "^6.5.0",
+    "@astrojs/cloudflare": "^13.0.0",
+    "emdash": "^0.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "vitest": "^3.0.0",
+    "typescript": "^5.7.0"
+  }
+}

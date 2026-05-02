@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const { slug } = Astro.params;
+
+let post = null;
+
+try {
+  const response = await fetch(
+    `${Astro.url.origin}/api/emdash/posts/${slug}`
+  );
+
+  if (response.ok) {
+    post = await response.json();
+  }
+} catch {
+  // フォールバック
+}
+
+if (!post) {
+  return Astro.redirect('/404');
+}
+
+const formattedDate = new Date(post.created_at).toLocaleDateString('ja-JP', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={post.title} description={post.excerpt}>
+  <article class="post">
+    <header class="post-header">
+      <div class="breadcrumb">
+        <a href="/">ホーム</a>
+        <span>›</span>
+        <a href="/blog">ブログ</a>
+        <span>›</span>
+        <span>{post.title}</span>
+      </div>
+
+      <h1>{post.title}</h1>
+
+      <div class="post-meta">
+        <time datetime={post.created_at}>{formattedDate}</time>
+        {post.author_name && <span>by {post.author_name}</span>}
+      </div>
+    </header>
+
+    <div class="post-body" set:html={post.body} />
+
+    <footer class="post-footer">
+      <a href="/blog">← ブログ一覧に戻る</a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    background: white;
+    border-radius: 12px;
+    padding: 2.5rem;
+    border: 1px solid #e5e7eb;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb a { color: #6b7280; text-decoration: none; }
+  .breadcrumb a:hover { color: #4f46e5; }
+
+  .post-header h1 {
+    font-size: 2rem;
+    color: #1f2937;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+
+  .post-meta {
+    display: flex;
+    gap: 1rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .post-body {
+    line-height: 1.8;
+    color: #374151;
+  }
+
+  .post-body :global(h2) {
+    font-size: 1.5rem;
+    margin: 2rem 0 1rem;
+    color: #1f2937;
+  }
+
+  .post-body :global(h3) {
+    font-size: 1.25rem;
+    margin: 1.5rem 0 0.75rem;
+    color: #1f2937;
+  }
+
+  .post-body :global(p) { margin-bottom: 1.25rem; }
+
+  .post-body :global(code) {
+    background: #f3f4f6;
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    font-size: 0.875em;
+    font-family: 'Fira Code', monospace;
+  }
+
+  .post-body :global(pre) {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 1.5rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+  }
+
+  .post-body :global(pre code) {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  .post-body :global(img) {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 1rem 0;
+  }
+
+  .post-footer {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .post-footer a { color: #4f46e5; text-decoration: none; }
+</style>

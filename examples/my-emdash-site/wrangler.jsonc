@@ -1,0 +1,37 @@
+{
+  "name": "my-emdash-site",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "dist/_worker.js",
+  "assets": {
+    "directory": "dist"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-emdash-db",
+      // wrangler d1 create my-emdash-db を実行後、出力された ID をここに設定
+      "database_id": "YOUR_DATABASE_ID_HERE"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "my-emdash-media"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      "binding": "EMDASH_KV",
+      // wrangler kv namespace create EMDASH_KV を実行後、出力された ID をここに設定
+      "id": "YOUR_KV_ID_HERE"
+    }
+  ],
+
+  "vars": {
+    "SITE_URL": "http://localhost:4321"
+  }
+}
